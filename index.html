@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#12051f">
+<meta name="description" content="LarpChess, xadrez com personagens e poderes.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<title>Launcher LarpChess</title>
+<style>
+  :root { color-scheme: dark; --purple:#8b20df; --lavender:#eadcff; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; }
+  body {
+    min-height:100vh; overflow:hidden; color:var(--lavender);
+    font-family:Arial,Helvetica,sans-serif;
+    background-color:#090510;
+    background-image:
+      linear-gradient(90deg, transparent 50%, rgba(0,0,0,.46) 50%),
+      linear-gradient(rgba(0,0,0,.46) 50%, transparent 50%),
+      radial-gradient(ellipse at 18% 48%, rgba(105,20,180,.34), transparent 42%);
+    background-size: 200px 200px, 200px 200px, cover;
+    background-position: 0 0, 0 0, center;
+  }
+  .frame { position:relative; min-height:100vh; border:2px solid #2c0c49; }
+  header {
+    position:absolute; top:0; right:0; z-index:3;
+    display:flex; align-items:center; gap:14px;
+    padding:17px 22px; background:rgba(8,3,15,.58);
+    font-weight:700; font-size:clamp(15px,2.2vw,25px);
+  }
+  .brand span { color:#b52cff; }
+  .window-controls { display:flex; gap:13px; margin-left:18px; }
+  .window-controls button {
+    border:0; background:none; color:#c16aff; font-size:25px;
+    line-height:1; cursor:pointer; padding:0 2px;
+  }
+  .pawn {
+    position:absolute; left:-1.5%; bottom:4%; width:min(27vw,390px);
+    height:auto; opacity:.92; filter:drop-shadow(0 0 17px rgba(132,28,220,.35));
+  }
+  .download {
+    position:absolute; left:24%; top:50%; transform:translateY(-50%);
+    display:flex; align-items:center; gap:25px;
+    min-width: min(560px, 55vw); padding:22px 32px;
+    border:2px solid #7412b9; border-radius:25px;
+    background:rgba(12,4,22,.82); color:#eee2ff;
+    box-shadow:0 0 20px rgba(112,17,181,.13);
+    cursor:pointer; transition:.18s ease;
+  }
+  .download:hover { border-color:#bd55ff; box-shadow:0 0 24px rgba(142,36,220,.28); transform:translateY(-50%) scale(1.015); }
+  .download:active { transform:translateY(-50%) scale(.99); }
+  .download .arrow { color:#9e25e8; font-size:46px; line-height:1; }
+  .download .divider { height:55px; width:2px; background:#8b20df; }
+  .download strong { font-size:clamp(25px,4vw,43px); letter-spacing:2px; }
+  .install {
+    position:absolute; left:50%; top:calc(50% + 105px); transform:translateX(-50%);
+    border:1px solid #8b20df; border-radius:12px; padding:12px 20px;
+    background:#210b35; color:#eadcff; font-weight:700; font-size:15px; cursor:pointer;
+  }
+  .install:disabled { opacity:.55; cursor:default; }
+  .status {
+    position:absolute; left:50%; bottom:7%; transform:translateX(-50%);
+    width:min(90%,520px); text-align:center; padding:12px 16px;
+    color:#d8b8f3; background:rgba(10,3,17,.82);
+    border:1px solid #4d1b70; border-radius:12px;
+    font-size:14px; display:none;
+  }
+  .minimized .pawn, .minimized .download { display:none; }
+  @media(max-width:650px) {
+    body { overflow:auto; }
+    header { top:0; right:0; left:0; justify-content:flex-end; padding:14px 12px; font-size:16px; }
+    .window-controls { gap:9px; margin-left:8px; }
+    .window-controls button { font-size:21px; }
+    .pawn { width:55vw; left:-7%; bottom:13%; }
+    .download { left:50%; top:53%; transform:translate(-50%,-50%); min-width:0; width:min(88vw,430px); padding:17px 20px; gap:17px; border-radius:18px; }
+    .download:hover { transform:translate(-50%,-50%) scale(1.01); }
+    .download:active { transform:translate(-50%,-50%) scale(.99); }
+    .download .arrow { font-size:37px; }
+    .download .divider { height:43px; }
+    .download strong { font-size:clamp(25px,8vw,36px); }
+    .install {
+    position:absolute; left:50%; top:calc(50% + 105px); transform:translateX(-50%);
+    border:1px solid #8b20df; border-radius:12px; padding:12px 20px;
+    background:#210b35; color:#eadcff; font-weight:700; font-size:15px; cursor:pointer;
+  }
+  .install:disabled { opacity:.55; cursor:default; }
+  .status { bottom:3%; }
+  }
+</style>
+</head>
+<body>
+<div class="frame" id="frame">
+  <header>
+    <div class="brand">Launcher <span>LarpChess</span></div>
+    <div class="window-controls" aria-label="Controles da janela">
+      <button id="minimize" title="Recolher">−</button>
+      <button id="maximize" title="Tela cheia">□</button>
+      <button id="close" title="Fechar">×</button>
+    </div>
+  </header>
+
+  <svg class="pawn" viewBox="0 0 300 570" aria-label="Peão de xadrez roxo" role="img">
+    <defs>
+      <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+        <stop offset="0" stop-color="#a72cff"/><stop offset=".48" stop-color="#3d0870"/><stop offset="1" stop-color="#14051f"/>
+      </linearGradient>
+    </defs>
+    <circle cx="145" cy="76" r="65" fill="#090510" stroke="#090510" stroke-width="17"/>
+    <circle cx="145" cy="76" r="59" fill="url(#g)" stroke="#7920bd" stroke-width="8"/>
+    <path d="M95 55 Q118 5 166 27 Q137 27 126 54 Q113 80 95 55Z" fill="#c26aff" opacity=".5"/>
+    <path d="M73 155 Q145 126 217 155 L228 177 Q145 211 62 177Z" fill="#100519" stroke="#5d168e" stroke-width="8"/>
+    <path d="M91 188 Q145 208 199 188 L211 360 Q224 411 260 441 L30 441 Q66 404 78 360Z" fill="url(#g)" stroke="#160720" stroke-width="12"/>
+    <path d="M91 203 Q145 224 199 203" fill="none" stroke="#9d2be2" stroke-width="7"/>
+    <path d="M31 430 Q145 397 259 430 L282 483 Q145 526 8 483Z" fill="#100519" stroke="#6f1ca8" stroke-width="9"/>
+    <path d="M8 480 Q145 520 282 480 L295 536 Q145 579 0 536Z" fill="url(#g)" stroke="#160720" stroke-width="10"/>
+  </svg>
+
+  <button class="download" id="download" type="button">
+    <span class="arrow" aria-hidden="true">⬇</span>
+    <span class="divider" aria-hidden="true"></span>
+    <strong>JOGAR</strong>
+  </button>
+  <button class="install" id="install" type="button">⬇ Instalar jogo</button>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+</div>
+<script>
+const frame = document.getElementById('frame');
+const statusBox = document.getElementById('status');
+const installButton = document.getElementById('install');
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault(); installPrompt = event; installButton.hidden = false;
+});
+window.addEventListener('appinstalled', () => {
+  installPrompt = null; installButton.hidden = true; showStatus('LarpChess instalado com sucesso!');
+});
+installButton.addEventListener('click', async () => {
+  if (!installPrompt) {
+    showStatus('Se a instalação não aparecer, abra o menu ⋮ do Chrome e escolha “Instalar app” ou “Adicionar à tela inicial”.');
+    return;
+  }
+  installButton.disabled = true;
+  try { await installPrompt.prompt(); const choice = await installPrompt.userChoice;
+    showStatus(choice.outcome === 'accepted' ? 'Instalação iniciada!' : 'Instalação cancelada.');
+  } catch (_) { showStatus('Não foi possível iniciar a instalação. Tente pelo menu ⋮ do Chrome.'); }
+  installPrompt = null; installButton.disabled = false;
+});
+installButton.hidden = true;
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => showStatus('Não foi possível ativar o modo instalável. Verifique se os arquivos estão na raiz do GitHub.')));
+}
+function showStatus(message) {
+  statusBox.textContent = message;
+  statusBox.style.display = 'block';
+}
+document.getElementById('download').addEventListener('click', () => {
+  window.location.href = 'LarpChess.html';
+});
+document.getElementById('minimize').addEventListener('click', () => {
+  frame.classList.toggle('minimized');
+  showStatus(frame.classList.contains('minimized') ? 'Launcher recolhido. Toque em − novamente para voltar.' : 'Launcher restaurado.');
+});
+document.getElementById('maximize').addEventListener('click', async () => {
+  try {
+    if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+    else await document.exitFullscreen();
+  } catch (_) { showStatus('A tela cheia não está disponível neste navegador.'); }
+});
+document.getElementById('close').addEventListener('click', () => {
+  showStatus('Para sair do launcher, feche esta aba do navegador.');
+});
+</script>
+</body>
+</html>
