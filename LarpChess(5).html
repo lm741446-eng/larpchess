@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LarpChess 13.0</title>
+<style>
+:root{--bg:#100d18;--panel:#1b1627;--purple:#8b5cf6;--light:#eee4d3;--dark:#76558f;--text:#f7f2ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#29203c,#100d18 60%);color:var(--text);font:16px system-ui,Arial;min-height:100vh}
+main{max-width:1180px;margin:auto;padding:clamp(14px,2.5vw,30px)}.panel{background:#1b1627;border:1px solid #493766;border-radius:18px;padding:20px;box-shadow:0 12px 35px #0005}
+h1{margin:0 0 4px;font-size:clamp(27px,6vw,42px)}.muted{color:#bdb1d2}.screen{display:none}.screen.active{display:block}
+button{background:var(--purple);border:0;color:white;padding:12px 17px;border-radius:11px;font-weight:700;cursor:pointer;margin:5px 5px 5px 0}button.secondary{background:#342744;border:1px solid #5d4778}button:disabled{opacity:.4}
+.lobby-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}.lobby-mark{width:62px;height:62px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#9b72ff,#56319b);font-size:38px;box-shadow:0 8px 24px #0005}
+.lobby-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.lobby-card{background:#120f1b;border:1px solid #392b50;border-radius:15px;padding:16px}.lobby-card h3{margin:0 0 12px}.mode-choice{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;background:#251c34;border:1px solid #493762;padding:14px;margin:7px 0;border-radius:12px}.mode-choice small{display:block;color:#bdb1d2;font-weight:500;margin-top:3px}.mode-choice.active{border-color:#a98aff;background:#342449;box-shadow:inset 0 0 0 1px #a98aff}.time-options{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.time-choice{margin:0;background:#251c34;border:1px solid #493762;padding:12px 8px}.time-choice.active{background:#342449;border-color:#a98aff;box-shadow:inset 0 0 0 1px #a98aff}.time-choice strong{display:block;font-size:18px}.time-choice small{color:#c7badb;font-weight:500}.lobby-start{width:100%;margin:16px 0 0;padding:15px;font-size:16px}.character-tabs{display:flex;gap:8px;margin:14px 0}.character-browser{display:none;margin-bottom:14px}.character-browser.active{display:block}.character-browser-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px}.character-choice{background:#120f1b;border:1px solid #493762;border-radius:13px;padding:12px;text-align:center;min-height:130px}.character-choice .portrait{font-size:52px;line-height:1.2;display:block}.character-choice.locked{filter:grayscale(1);opacity:.58}.character-choice.chosen{border-color:#b99aff;box-shadow:0 0 0 2px #8b5cf655}.character-detail{margin-top:12px;background:#120f1b;border:1px solid #493762;border-radius:13px;padding:14px}.character-detail h3{margin:0 0 8px}.character-detail .detail-powers{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}.character-detail .detail-powers div{background:#21192e;border-radius:9px;padding:9px;font-size:13px}.character-detail .detail-powers strong{display:block;color:#d6c4ff;margin-bottom:3px}.character-tab{background:#251c34;border:1px solid #493762}.character-tab.active{border-color:#a98aff;background:#342449}.character-card{display:flex;gap:14px;align-items:center;background:#120f1b;border:1px solid #493762;border-radius:14px;padding:14px;margin-top:10px}.character-avatar{width:88px;height:88px;display:grid;place-items:center;flex:0 0 88px;border-radius:12px;border:2px solid #8b5cf6;background:linear-gradient(145deg,#302044,#100d18);color:#d8c3ff;font-family:Georgia,serif;font-size:66px;line-height:1;text-shadow:0 0 18px #9b70ff}.power-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px}.power-item{background:#120f1b;border:1px solid #392b50;border-radius:10px;padding:10px;font-size:13px}.power-item strong{display:block;color:#d6c4ff;margin-bottom:3px}.power-controls{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 4px}.power-hint{font-size:13px;color:#c7badb;min-height:20px}.power-panel{background:#120f1b;border:1px solid #493766;border-radius:12px;padding:12px;margin:10px 0}.power-panel button{margin:0}.power-panel button:disabled{opacity:.42;cursor:not-allowed}.power-panel .power-hint{margin-top:8px}.board{position:relative}.lightning-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible}.supreme-lightning-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;overflow:visible}.supreme-lightning-svg .beam-red{stroke:#ef233c;stroke-width:22;stroke-linecap:round;stroke-linejoin:round;fill:none;filter:drop-shadow(0 0 12px #ff263f);stroke-dasharray:420;stroke-dashoffset:420;animation:lightningDraw .42s ease-out forwards}.supreme-lightning-svg .beam-white{stroke:#fff5f5;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;fill:none;filter:drop-shadow(0 0 8px #fff);stroke-dasharray:420;stroke-dashoffset:420;animation:lightningDraw .42s ease-out forwards}.lightning-svg path{stroke:#ffe44d;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;fill:none;filter:drop-shadow(0 0 8px #ffcf33);stroke-dasharray:420;stroke-dashoffset:420;animation:lightningDraw .38s ease-out forwards}.lightning-flash{animation:boardFlash .42s ease-out}@keyframes lightningDraw{to{stroke-dashoffset:0}}@keyframes boardFlash{0%,100%{filter:none}35%{filter:brightness(1.6)}}
+.power-strike-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;overflow:visible;color:#ffd34d}
+.power-strike-svg .strike-line{stroke:currentColor;stroke-width:6;stroke-linecap:round;fill:none;filter:drop-shadow(0 0 7px currentColor);stroke-dasharray:420;stroke-dashoffset:420;animation:striking .32s ease-out forwards}
+.power-strike-svg .strike-ring{fill:none;stroke:currentColor;stroke-width:4;filter:drop-shadow(0 0 7px currentColor);transform-box:fill-box;transform-origin:center;animation:impactRing .42s ease-out forwards}
+.power-strike-svg .strike-core{fill:currentColor;filter:drop-shadow(0 0 9px currentColor);animation:impactCore .34s ease-out forwards}
+@keyframes striking{to{stroke-dashoffset:0}}@keyframes impactRing{0%{opacity:1;transform:scale(.25)}100%{opacity:0;transform:scale(1.8)}}@keyframes impactCore{0%{opacity:1;r:3}55%{opacity:1;r:13}100%{opacity:0;r:2}}
+@media(prefers-reduced-motion:reduce){.power-strike-svg .strike-line,.power-strike-svg .strike-ring,.power-strike-svg .strike-core{animation:none;opacity:.8}}
+.clocks{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}.clock{padding:11px 13px;background:#120f1b;border:1px solid #493762;border-radius:12px}.clock.active{border-color:#a98aff;background:#302342}.clock small{display:block;color:#bdb1d2}.clock strong{font-size:25px;font-variant-numeric:tabular-nums}
+
+input{background:#100d18;color:white;border:1px solid #5d4778;padding:12px;border-radius:10px;width:100%;margin:7px 0}
+.board{display:grid;grid-template-columns:repeat(8,1fr);width:min(88vw, min(680px, calc(100vh - 250px)), 100%);aspect-ratio:1;margin:12px auto;border:5px solid #39284d;border-radius:8px;overflow:hidden}
+.square{border:0;border-radius:0;margin:0;padding:0;display:grid;place-items:center;position:relative;aspect-ratio:1;font-size:clamp(25px,8vw,55px);line-height:1}
+.light{background:var(--light)}.dark{background:var(--dark)}.selected{box-shadow:inset 0 0 0 5px #facc15}.protected-queen{z-index:2;box-shadow:inset 0 0 0 3px #ffb52e,0 0 18px #ff8a24aa!important}.protected-queen:before{content:"";position:absolute;inset:7%;border:3px solid #ffb52e;border-radius:50%;background:radial-gradient(circle,rgba(255,190,65,.13),rgba(255,135,25,.035) 68%,transparent 72%);box-shadow:0 0 9px #ff9b28, inset 0 0 10px #ffb52e66;pointer-events:none;animation:queenShieldPulse 1.8s ease-in-out infinite}.protected-queen:after{content:"";position:absolute;inset:3%;border:1px solid #ffe08a99;border-radius:50%;pointer-events:none}@keyframes queenShieldPulse{0%,100%{opacity:.78;transform:scale(.96)}50%{opacity:1;transform:scale(1)}}.target:after{content:"";position:absolute;width:25%;height:25%;border-radius:50%;background:#235b36aa}.capture:after{content:"";position:absolute;inset:4px;border:5px solid #235b36aa;border-radius:50%}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,300px);gap:20px;align-items:start}.side{background:#120f1b;padding:13px;border-radius:13px}.status{padding:10px;background:#120f1b;border-radius:10px;margin:8px 0}.row{display:flex;flex-wrap:wrap;gap:5px}
+.promo-panel{display:none;position:fixed;inset:0;z-index:1200;align-items:center;justify-content:center;padding:20px;margin:0;max-width:none;background:#080510b8;backdrop-filter:blur(5px)}
+.promo-panel.active{display:flex}.promo-card{width:min(100%,430px);padding:22px 18px;background:linear-gradient(145deg,#261b39,#15101f);border:1px solid #7655a0;border-radius:18px;text-align:center;box-shadow:0 16px 48px #000b;animation:promoIn .22s ease-out}.promo-title{font-weight:800;font-size:18px;margin-bottom:14px}.promo-options{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}@keyframes promoIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.promo-choice{margin:0;padding:10px 4px;background:#302342;border:1px solid #72539a;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px}
+.promo-choice .piece{font-size:clamp(34px,9vw,48px);line-height:1.1}.promo-choice:active{transform:scale(.96);background:#493363}
+.mate-overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;background:#08060dbb;opacity:0;visibility:hidden;pointer-events:none}
+.mate-overlay.active{visibility:visible;pointer-events:auto;animation:overlayIn .25s ease forwards}
+.mate-word{font-weight:1000;font-size:clamp(58px,15vw,118px);line-height:.95;letter-spacing:-4px;opacity:0;transform:scale(.55) translateY(28px)}
+.mate-word.cheque{color:#050505;-webkit-text-stroke:2px #fff;text-shadow:0 5px 0 #fff4}
+.mate-word.mate{color:#fff;-webkit-text-stroke:2px #050505;text-shadow:0 5px 0 #0008}
+.mate-overlay.active .cheque{animation:wordPop .55s cubic-bezier(.2,.85,.25,1.2) .15s forwards,wordFade .6s ease 2.05s forwards}
+.mate-overlay.active .mate{animation:wordPop .55s cubic-bezier(.2,.85,.25,1.2) .85s forwards,wordFade .6s ease 2.05s forwards}
+.end-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}.lobby-btn,.review-end-btn{opacity:0;transform:translateY(12px);margin:0;padding:13px 22px;border:1px solid #c4a7ff;box-shadow:0 6px 24px #8b5cf655;font-size:16px}.lobby-btn{background:#8b5cf6}.review-end-btn{background:linear-gradient(135deg,#33234c,#171020);border-color:#a98aff}.mate-overlay.active .lobby-btn{animation:buttonIn .45s ease 2.7s forwards}.mate-overlay.active .review-end-btn{animation:buttonIn .45s ease 2.85s forwards}
+@keyframes overlayIn{to{opacity:1}}@keyframes wordPop{0%{opacity:0;transform:scale(.55) translateY(28px)}70%{opacity:1;transform:scale(1.12) translateY(-4px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes wordFade{to{opacity:0;transform:scale(.9) translateY(-12px)}}@keyframes buttonIn{to{opacity:1;transform:translateY(0)}}
+
+.review-btn{width:100%;margin-top:12px;background:linear-gradient(135deg,#8b5cf6,#5b35a3);border:1px solid #b99aff;padding:14px;font-size:15px}
+.history-modal{display:none;position:fixed;inset:0;z-index:1500;background:#080510df;backdrop-filter:blur(7px);align-items:center;justify-content:center;padding:14px}.history-modal.active{display:flex}.history-card{width:min(100%,680px);max-height:90vh;overflow:auto;background:linear-gradient(145deg,#241a35,#120e1b);border:1px solid #7655a0;border-radius:18px;padding:20px;box-shadow:0 18px 60px #000b}.history-item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:#120f1b;border:1px solid #493766;border-radius:12px;padding:13px;margin:8px 0}.history-result{font-weight:900;font-size:16px}.history-result.win{color:#71e3a0}.history-result.loss{color:#ff8585}.history-result.draw{color:#e4c879}.history-meta{font-size:12px;color:#bdb1d2;margin-top:4px}.history-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.history-stat{background:#120f1b;border:1px solid #493766;border-radius:10px;padding:10px;text-align:center}.history-stat strong{display:block;font-size:22px}.history-modal .review-head{position:sticky;top:-20px}.review-modal{display:none;position:fixed;inset:0;z-index:1400;background:#080510df;backdrop-filter:blur(7px);align-items:center;justify-content:center;padding:14px}
+.review-modal.active{display:flex}
+.review-card{width:min(100%,760px);max-height:90vh;overflow:auto;background:linear-gradient(145deg,#241a35,#120e1b);border:1px solid #7655a0;border-radius:18px;padding:20px;box-shadow:0 18px 60px #000b}
+.review-head{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:-20px;background:#21182f;padding:4px 0 12px;z-index:2}
+.review-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.review-player{background:#120f1b;border:1px solid #493766;border-radius:12px;padding:12px}
+.review-player strong{display:block;font-size:17px;margin-bottom:5px}
+.review-grade{font-size:22px;font-weight:900;color:#d7c4ff}
+.review-list{display:grid;gap:7px;margin-top:12px}.review-row{cursor:pointer;text-align:left;width:100%}.review-row:hover{border-color:#a98aff;background:#21182f}.review-toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.replay-view{display:none}.replay-view.active{display:block}.replay-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.8fr);gap:14px;align-items:start}.replay-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));aspect-ratio:1;border:3px solid #493766;border-radius:8px;overflow:hidden}.replay-square{display:flex;align-items:center;justify-content:center;aspect-ratio:1;font-family:"Segoe UI Symbol",serif;font-size:clamp(20px,5vw,42px);line-height:1}.replay-square.light{background:#f0d9b5;color:#171717}.replay-square.dark{background:#b58863;color:#171717}.replay-square.last-from,.replay-square.last-to{box-shadow:inset 0 0 0 4px #a78bfa}.replay-info{background:#120f1b;border:1px solid #493766;border-radius:12px;padding:14px;min-height:120px}.replay-info strong{display:block;font-size:20px;margin-bottom:8px}.replay-nav{display:flex;justify-content:center;gap:12px;margin-top:12px}.replay-nav button{min-width:54px;font-size:20px}.review-open-replay{background:linear-gradient(135deg,#6d48b5,#39265d)}@media(max-width:520px){.replay-top{grid-template-columns:1fr}.replay-info{min-height:0}}
+.review-row{display:grid;grid-template-columns:55px 1fr auto;align-items:center;gap:10px;background:#120f1b;border:1px solid #382b4c;border-radius:10px;padding:10px}
+.review-san{font-weight:800}.review-note{font-size:12px;color:#bdb1d2}.review-tag{font-size:12px;font-weight:800;padding:5px 8px;border-radius:8px;background:#342744;white-space:nowrap}
+.grade-brilliant{color:#56d6c2;background:#123b38}.grade-best{color:#7ad68b;background:#173522}.grade-great{color:#9ad8ff;background:#18364a}.grade-excellent{color:#a5d96a;background:#283b1b}.grade-good{color:#b7c7e8;background:#26334a}.grade-inaccuracy{color:#f2d36e;background:#443816}.grade-mistake{color:#f2a45e;background:#47291a}.grade-blunder{color:#ff7777;background:#481d2a}.grade-forced{color:#c9b4ff;background:#35234f}
+@media(max-width:520px){.review-card{padding:14px}.review-summary{grid-template-columns:1fr}.review-row{grid-template-columns:42px 1fr;gap:7px}.review-tag{grid-column:2;justify-self:start}.review-head h2{font-size:20px}}
+
+@media(prefers-reduced-motion:reduce){.mate-overlay.active,.mate-overlay.active .cheque,.mate-overlay.active .mate{animation:none;opacity:1;transform:none;visibility:visible}.mate-overlay.active .cheque,.mate-overlay.active .mate{opacity:0}.mate-overlay.active .lobby-btn,.mate-overlay.active .review-end-btn{animation:none;opacity:1;transform:none}}
+@media(max-width:760px){
+ main{padding:5px}
+ #game.panel{padding:8px;border-radius:14px}
+ #game>.row{gap:8px}
+ #game>.row button{padding:13px 14px;font-size:14px}
+ .layout{grid-template-columns:minmax(0,1fr);gap:13px}
+ .layout>div{min-width:0;width:100%}
+ .side{order:2;padding:15px}
+ .board{width:100%;max-width:min(760px,calc(100vw - 28px));margin:12px auto;border-width:4px}
+ .square{font-size:clamp(30px,10vw,70px)}
+ .clocks{gap:8px;margin:10px 0}
+ .clock{padding:13px 11px}
+ .clock small{font-size:13px}
+ .clock strong{font-size:29px}
+ .status{font-size:16px;padding:13px;margin:9px 0}
+ .power-panel{padding:15px;margin:12px 0}
+ .power-panel>div:first-child{font-size:16px!important}
+ .power-controls{gap:8px}
+ .power-controls button,.row button{padding:13px 15px;font-size:15px}
+ .power-hint{font-size:14px;line-height:1.45}
+ #moves{font-size:15px;max-height:220px!important}
+ .side p{font-size:14px!important;line-height:1.45}
+ .lobby-grid{grid-template-columns:1fr;gap:12px}
+ .lobby-card{padding:15px}
+ .mode-choice{padding:15px}
+ .time-choice{padding:14px 8px}
+ .character-avatar{width:80px;height:80px;flex-basis:80px;font-size:60px}
+ .power-list{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+ .power-item{font-size:14px;padding:12px}
+}
+@media(max-width:380px){
+ main{padding:3px}
+ #game.panel{padding:6px}
+ .board{max-width:calc(100vw - 20px)}
+ .square{font-size:clamp(27px,9.5vw,40px)}
+ .clock strong{font-size:25px}
+ .power-controls button,.row button{padding:12px 11px}
+}
+</style>
+</head>
+<body><main>
+<header style="margin-bottom:18px"><h1>♟ LarpChess</h1><div class="muted">Xadrez clássico. Escolha seu modo e entre na partida.</div></header>
+<section id="home" class="screen active panel">
+<div class="lobby-head"><div class="lobby-mark">♟</div><div><h2 style="margin:0">Bem-vindo ao LarpChess</h2><p class="muted" style="margin:4px 0 0">Escolha seu modo, defina o tempo e comece a partida.</p></div></div>
+<div class="character-tabs"><button class="character-tab" id="tabCharacters" onclick="showCharacterTab()">♟ Personagens</button><span class="muted" id="selectedCharacterLabel" style="align-self:center;font-size:13px">Selecionado: Levy</span></div>
+<div id="characterPanel" class="character-browser">
+ <div class="lobby-card">
+  <h3 style="margin:0 0 5px">Personagens</h3><p class="muted" style="font-size:13px;margin:0 0 12px">Desbloqueie personagens cumprindo objetivos nas partidas.</p>
+  <div id="characterGrid" class="character-browser-grid"></div>
+  <div id="characterDetail" class="character-detail"><p class="muted">Selecione um personagem para ver seus poderes e requisitos.</p></div>
+ </div>
+</div>
+<div class="lobby-grid">
+<div class="lobby-card"><h3>Modo de jogo</h3>
+<button id="modeBot" class="mode-choice active" onclick="chooseMode('bot')"><span>🤖 Contra o bot<small>Nível iniciante · ~250 Elo</small></span><span>›</span></button>
+<button id="modeLocal" class="mode-choice" onclick="chooseMode('local')"><span>👥 Dois jogadores<small>Jogue com um amigo no aparelho</small></span><span>›</span></button>
+</div>
+<div class="lobby-card"><h3>Controle de tempo</h3><div class="time-options">
+<button class="time-choice active" data-time="1" onclick="chooseTime(1,this)"><strong>1 min</strong><small>Bullet</small></button>
+<button class="time-choice" data-time="3" onclick="chooseTime(3,this)"><strong>3 min</strong><small>Blitz</small></button>
+<button class="time-choice" data-time="5" onclick="chooseTime(5,this)"><strong>5 min</strong><small>Blitz</small></button>
+<button class="time-choice" data-time="10" onclick="chooseTime(10,this)"><strong>10 min</strong><small>Rápida</small></button>
+</div></div></div>
+<div class="lobby-card" style="margin-top:12px"><h3>🌐 Partida online experimental</h3><p class="muted" style="font-size:13px">Crie uma sala e envie o código ao seu amigo, ou entre usando o código dele. Não precisa de cadastro.</p><div class="row"><button onclick="createOnlineRoom()">＋ Criar sala</button><button class="secondary" onclick="joinOnlineRoom()">Entrar em sala</button></div><div id="onlineRoomInfo" class="muted" style="font-size:13px;margin-top:6px">Aguardando ação.</div><div id="onlineRoomCode" style="font-size:20px;font-weight:900;letter-spacing:1px;overflow-wrap:anywhere"></div></div>
+<button class="lobby-start" onclick="startGame(selectedMode)">♟ Começar partida</button><button class="secondary" style="width:100%;padding:13px;margin:0 0 10px" onclick="openHistory()">📚 Histórico de partidas</button>
+<div class="lobby-card" style="margin-top:10px"><h3 style="margin-bottom:5px">💾 Meu progresso</h3><p class="muted" style="font-size:13px;margin:0 0 10px">Salvamento automático neste navegador. Faça um backup para não perder seus dados ao trocar de aparelho.</p><div class="row"><button onclick="exportProgress()">⬇ Exportar backup</button><button class="secondary" onclick="document.getElementById('importProgressFile').click()">⬆ Importar backup</button><input id="importProgressFile" type="file" accept="application/json,.json" style="display:none" onchange="importProgress(event)"></div><div id="backupStatus" class="muted" style="font-size:12px;margin-top:5px" aria-live="polite">Seu progresso é salvo automaticamente.</div></div>
+<p class="muted" style="font-size:13px;margin-bottom:0">Online experimental: conexão direta entre dois navegadores. Requer internet e pode não funcionar em todas as redes.</p>
+</section>
+<section id="game" class="screen panel">
+<div class="row" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">Partida</h2><span id="mode" class="muted"></span></div><button class="secondary" onclick="goHome()">Sair para o lobby</button></div>
+<div class="layout">
+<div><div class="clocks"><div id="whiteClock" class="clock"><small>♔ Brancas</small><strong id="whiteTime">01:00</strong></div><div id="blackClock" class="clock"><small>♚ Pretas</small><strong id="blackTime">01:00</strong></div></div><div id="status" class="status">Brancas jogam</div><div id="board" class="board" aria-label="Tabuleiro de xadrez"></div>
+<div id="promotion" class="promo-panel"><div class="promo-card"><div class="promo-title">Escolha a peça da promoção</div><div class="promo-options" id="promotionOptions"></div></div></div><div class="power-panel"><div style="font-weight:800;margin-bottom:5px">Poder da peça selecionada</div><div class="power-controls"><button id="powerButton" onclick="togglePowerMode()" disabled>Usar poder especial</button><button id="cancelPower" class="secondary" onclick="cancelPowerMode()" style="display:none">Cancelar</button></div><div id="powerHint" class="power-hint">Selecione uma peça sua para ver o poder disponível.</div></div><div class="row"><button class="secondary" onclick="undo()">Desfazer</button><button class="secondary" onclick="resetGame()">Reiniciar</button></div></div>
+<aside class="side"><h3 style="margin-top:0">Movimentos</h3><div id="moves" class="muted" style="min-height:100px;max-height:280px;overflow:auto">Ainda não há movimentos.</div><p class="muted" style="font-size:13px">Movimentos legais do xadrez: roque, en passant e promoção incluídos.</p><button id="reviewBtn" class="review-btn" style="display:none" onclick="openReview()">📊 Avaliar partida</button></aside>
+</div></section>
+</main><div id="mateOverlay" class="mate-overlay" aria-live="assertive"><div class="mate-word cheque">Cheque</div><div class="mate-word mate">mate</div><div class="end-actions"><button class="review-end-btn" onclick="openReview()">📊 Avaliar partida</button><button class="lobby-btn" onclick="goHome()">Voltar ao lobby</button></div></div>
+<div id="historyModal" class="history-modal" onclick="if(event.target===this)closeHistory()"><div class="history-card"><div class="review-head"><div><h2 style="margin:0">📚 Histórico de partidas</h2><small class="muted">Seus resultados ficam salvos neste navegador</small></div><button class="secondary" onclick="closeHistory()">Fechar ✕</button></div><div id="historyStats" class="history-stats"></div><div id="historyList"></div><div class="review-toolbar"><button class="secondary" onclick="clearHistory()">Limpar histórico</button></div></div></div><div id="reviewModal" class="review-modal" onclick="if(event.target===this)closeReview()"><div class="review-card"><div class="review-head"><div><h2 style="margin:0">Análise da partida</h2><small class="muted">Relatório aproximado do LarpChess</small></div><button class="secondary" onclick="closeReview()">Fechar ✕</button></div><div id="reviewSummary"></div><div class="review-toolbar"><button class="review-open-replay" onclick="startReplay()">▶ Ver lances avaliados</button></div><div id="reviewMoves" class="review-list"></div><div id="replayView" class="replay-view"><div class="replay-top"><div id="replayBoard" class="replay-board"></div><div id="replayInfo" class="replay-info"></div></div><div class="replay-nav"><button class="secondary" onclick="replayStep(-1)" aria-label="Lance anterior">←</button><button class="secondary" onclick="replayStep(1)" aria-label="Próximo lance">→</button></div><div class="review-toolbar"><button class="secondary" onclick="exitReplay()">← Voltar à lista</button></div></div><p class="muted" style="font-size:12px;line-height:1.45;margin-bottom:0">As classificações são estimativas locais baseadas em material, posição e xeque. Ainda não usam um motor de xadrez completo, então podem divergir de análises profissionais.</p></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let game,mode='bot',playerColor='w',botColor='b',selected=null,history=[],busy=false,pendingPromotion=null,mateShown=false,selectedMode='bot',selectedMinutes=1,whiteSeconds=60,blackSeconds=60,clockInterval=null,timeOver=false;
+let reviewRecords=[],historySaved=false,onlinePeer=null,onlineConn=null,onlineColor=null,onlineApplying=false,lastOnlineFen='',selectedCharacter='levy',powerMode=false,powerPiece=null,knightPowerStep=0,knightPowerFirst=null,piecePower={},protectedQueen=null,levyPromotionUsed={w:false,b:false},levyOwnerColor='w',powerHistory=[],supremeBeamHits=0,mittensPatadaReady=null;
+const symbols={wp:'♟',wn:'♞',wb:'♝',wr:'♜',wq:'♛',wk:'♚',bp:'♟',bn:'♞',bb:'♝',br:'♜',bq:'♛',bk:'♚'};
+function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active')}
+function chooseMode(m){selectedMode=m;$('modeBot').classList.toggle('active',m==='bot');$('modeLocal').classList.toggle('active',m==='local')}
+function chooseTime(minutes,btn){selectedMinutes=minutes;document.querySelectorAll('.time-choice').forEach(x=>x.classList.remove('active'));btn.classList.add('active');savePreferences()}
+const CHARACTER_DATA={
+ levy:{name:'Levy Rozman',icon:'♜',color:'#a879ff',unlock:'Desbloqueado',powers:[['♟ Peões','Capturam também a peça inimiga diretamente à frente. 2 usos por peão.'],['♜ Torres','Movimento especial em L. 3 usos por torre, recarga de 10 s.'],['♞ Cavalos','Dois movimentos em L na mesma ativação. 2 usos, recarga de 15 s.'],['♝ Bispos','Raio amarelo contra uma peça inimiga a até 3 casas.'],['♛ Dama','Proteção contra captura durante um lance.']],weakness:'A primeira promoção é obrigatoriamente Torre.'},
+ mittens:{name:'Mittens',icon:'🐈',color:'#ffb45c',unlock:'10 Brilliant',powers:[['♟ Peões · Patada','Ataca uma peça inimiga diretamente à frente sem ocupar sua casa; depois pode andar normalmente.'],['♜ Torres · Nove Vidas','Sobrevive a uma captura uma vez por partida.'],['♞ Cavalos · Salto Felino','Pode fazer um segundo movimento em L.'],['♝ Bispos · Arranhão','Atinge uma peça inimiga em até 2 casas na diagonal.'],['♛ Dama · Caos','Troca de posição com uma peça aliada próxima.'],['♚ Rei','Sem poder especial.']],weakness:'Se a torre usar Nove Vidas, perde esse poder permanentemente na partida.'},
+ magnus:{name:'Magnus Carlsen',icon:'♚',color:'#173d91',unlock:'50 vitórias',powers:[['♟ Peões · Avanço Calculado','Pode avançar uma casa extra se o caminho estiver livre.'],['♜ Torres · Roque Forçado','Troca de posição com uma peça aliada na mesma linha, com caminho livre. Não pode deixar o rei em xeque.'],['♞ Cavalos · Duplo Cálculo','Realiza dois movimentos em L consecutivos.'],['♝ Bispos · Diagonal Perfeita','Captura em até 3 casas na diagonal, com caminho livre.'],['♛ Dama · Precisão Absoluta','Desfaz o próprio último movimento uma vez, antes da resposta adversária.'],['♚ Rei · Último Recurso','Anda duas casas em linha reta uma vez, se não passar por xeque.']],weakness:'Após usar um poder, a peça correspondente fica sem habilidade especial pelo restante da partida.'},
+ levy_evolved:{name:'Levy Supremo',icon:'♜',color:'#ef4444',unlock:'75 vitórias com Levy',powers:[['♟ Peões · Investida','Avança duas casas e pode capturar uma peça no caminho, se estiver na segunda casa.'],['♜ Torres · Domínio Absoluto','Faz dois movimentos de torre na mesma ativação.'],['♞ Cavalos · Salto Dimensional','Realiza até três movimentos em L consecutivos.'],['♝ Bispos · Raio Supremo','Raio vermelho e branco, muito grosso (largura aproximada de 2 casas), até 5 casas na diagonal, destrói até 2 peças inimigas.'],['♛ Dama · Manipulação','Troca de posição com qualquer peça aliada do tabuleiro.'],['♚ Rei','Sem poder especial.']],weakness:'Cada poder é usado uma vez por partida. Sobrecarga de 30 segundos; a Dama não pode deixar o rei em xeque.'}
+};
+function characterProgress(){const entries=readMatchHistory();const wins=entries.filter(x=>x.kind==='win').length;const levyWins=entries.filter(x=>x.kind==='win'&&x.character==='levy').length;const brilliant=entries.reduce((n,x)=>n+(x.brilliantCount||0),0);return {wins,levyWins,brilliant}}
+function characterUnlocked(name){const p=characterProgress();return name==='levy'||(name==='mittens'&&p.brilliant>=10)||(name==='magnus'&&p.wins>=50)||(name==='levy_evolved'&&p.levyWins>=75)}
+function showCharacterTab(){const panel=$('characterPanel');panel.classList.toggle('active');$('tabCharacters').classList.toggle('active',panel.classList.contains('active'));if(panel.classList.contains('active'))renderCharacters()}
+function renderCharacters(){const grid=$('characterGrid');if(!grid)return;const p=characterProgress();const progress={mittens:`${Math.min(10,p.brilliant)}/10 Brilliant`,magnus:`${Math.min(50,p.wins)}/50 vitórias`,levy_evolved:`${Math.min(75,p.levyWins)}/75 vitórias com Levy`};grid.innerHTML=Object.entries(CHARACTER_DATA).map(([id,c])=>{const unlocked=characterUnlocked(id),chosen=selectedCharacter===id;return `<button class="character-choice ${unlocked?'':'locked'} ${chosen?'chosen':''}" onclick="showCharacterDetail('${id}')"><span class="portrait" style="color:${unlocked?c.color:'#888'};filter:${unlocked?(id==='mittens'?'sepia(1) saturate(2.4) hue-rotate(335deg)':'none'):'grayscale(1)'}">${c.icon}</span><strong>${c.name}</strong><small style="display:block;color:#bdb1d2;margin-top:4px">${unlocked?(chosen?'Selecionado':'Desbloqueado'):(progress[id]||c.unlock)}</small></button>`}).join('');if(!grid.dataset.ready){grid.dataset.ready='1';showCharacterDetail(selectedCharacter)}}
+function showCharacterDetail(id){const c=CHARACTER_DATA[id],unlocked=characterUnlocked(id),p=characterProgress();const progress={mittens:`${Math.min(10,p.brilliant)}/10 Brilliant`,magnus:`${Math.min(50,p.wins)}/50 vitórias`,levy_evolved:`${Math.min(75,p.levyWins)}/75 vitórias com Levy`};$('characterDetail').innerHTML=`<div style="display:flex;align-items:center;gap:12px"><div class="character-avatar" style="color:${unlocked?c.color:'#888'};filter:${unlocked?(id==='mittens'?'sepia(1) saturate(2.4) hue-rotate(335deg)':'none'):'grayscale(1)'};border-color:${unlocked?c.color:'#666'}">${c.icon}</div><div><h3>${c.name}</h3><div class="muted">${unlocked?'Personagem desbloqueado':'🔒 '+c.unlock+' · '+(progress[id]||'')}</div>${unlocked?`<button onclick="selectCharacter('${id}')" style="margin-top:8px">${selectedCharacter===id?'Selecionado ✓':'Escolher personagem'}</button>`:`<div class="muted" style="font-size:12px;margin-top:8px">Continue jogando para desbloquear.</div>`}</div></div><h4 style="margin:14px 0 8px">Poderes por peça</h4><div class="detail-powers">${c.powers.map(x=>`<div><strong>${x[0]}</strong>${x[1]}</div>`).join('')}</div><p class="muted" style="font-size:13px;margin-bottom:0"><strong>Fraqueza:</strong> ${c.weakness}</p>`;document.querySelectorAll('.character-choice').forEach(b=>b.classList.remove('chosen'));const buttons=[...document.querySelectorAll('.character-choice')];const idx=Object.keys(CHARACTER_DATA).indexOf(id);if(buttons[idx])buttons[idx].classList.toggle('chosen',selectedCharacter===id)}
+function selectCharacter(name){if(!characterUnlocked(name))return;selectedCharacter=name;$('selectedCharacterLabel').textContent='Selecionado: '+CHARACTER_DATA[name].name;savePreferences();renderCharacters();showCharacterDetail(name)}
+function formatTime(seconds){const v=Math.max(0,seconds);return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')}
+function updateClocks(){ $('whiteTime').textContent=formatTime(whiteSeconds);$('blackTime').textContent=formatTime(blackSeconds);$('whiteClock').classList.toggle('active',game&&!game.game_over()&&!timeOver&&game.turn()==='w');$('blackClock').classList.toggle('active',game&&!game.game_over()&&!timeOver&&game.turn()==='b')}
+function stopClock(){if(clockInterval){clearInterval(clockInterval);clockInterval=null}}
+function startClock(){stopClock();clockInterval=setInterval(()=>{if(!game||game.game_over()||timeOver)return; if(game.turn()==='w')whiteSeconds--;else blackSeconds--;updateClocks();if(whiteSeconds<=0||blackSeconds<=0){timeOver=true;stopClock();$('reviewBtn').style.display='none';$('status').textContent=(whiteSeconds<=0?'Tempo esgotado! Pretas':'Tempo esgotado! Brancas')+' venceram.';$('whiteClock').classList.remove('active');$('blackClock').classList.remove('active');saveFinishedGame(whiteSeconds<=0?'b':'w','Tempo esgotado');showEndOverlay(false)}},1000)}
+function onlineStatus(t){const el=$('onlineRoomInfo');if(el)el.textContent=t}
+function closeOnline(){try{if(onlineConn)onlineConn.close();if(onlinePeer)onlinePeer.destroy()}catch(e){}onlinePeer=null;onlineConn=null;onlineColor=null;lastOnlineFen=''}
+function createOnlineRoom(){
+ if(typeof Peer==='undefined'){onlineStatus('Não foi possível carregar o serviço online. Confira sua internet e atualize a página.');return}
+ closeOnline();onlineStatus('Criando sala...');$('onlineRoomCode').textContent='';
+ onlinePeer=new Peer();
+ onlinePeer.on('open',id=>{$('onlineRoomCode').textContent=id;onlineStatus('Sala criada! Envie esse código ao seu amigo. Aguardando conexão...');onlineColor='w';});
+ onlinePeer.on('connection',conn=>{if(onlineConn){conn.close();return}onlineConn=conn;conn.on('open',()=>{onlineStatus('Amigo conectado! Partida iniciando...');startOnlineMatch('w');sendOnline({type:'start',fen:game.fen(),minutes:selectedMinutes,whiteSeconds,blackSeconds,character:selectedCharacter});});wireOnlineConnection(conn)});
+ onlinePeer.on('error',e=>onlineStatus('Erro na conexão: '+(e.type==='unavailable-id'?'código indisponível.':e.type==='peer-unavailable'?'sala não encontrada.':'tente criar a sala novamente.')));
+}
+function joinOnlineRoom(){
+ if(typeof Peer==='undefined'){onlineStatus('Não foi possível carregar o serviço online. Confira sua internet e atualize a página.');return}
+ const code=prompt('Digite o código da sala do seu amigo:');if(!code)return;
+ closeOnline();onlineStatus('Conectando à sala...');onlinePeer=new Peer();
+ onlinePeer.on('open',()=>{onlineConn=onlinePeer.connect(code.trim(),{reliable:true});wireOnlineConnection(onlineConn)});
+ onlinePeer.on('error',()=>onlineStatus('Não foi possível conectar. Confira o código e tente novamente.'));
+}
+function wireOnlineConnection(conn){
+ conn.on('open',()=>{if(onlineColor!=='w')onlineStatus('Conectado! Aguardando o anfitrião iniciar...')});
+ conn.on('data',data=>{if(!data||typeof data!=='object')return;
+  if(data.type==='start'&&onlineColor!=='w'){onlineColor='b';selectedMinutes=Number(data.minutes)||selectedMinutes;selectedCharacter=CHARACTER_DATA[data.character]?data.character:'levy';startOnlineMatch('b',data.fen);return}
+  if(data.type==='sync'&&mode==='online'&&!onlineApplying){onlineApplying=true;try{if(data.fen&&game.load(data.fen)){history=Array.isArray(data.history)?data.history.slice(-250):history;piecePower=data.powers&&typeof data.powers==='object'?data.powers:piecePower;whiteSeconds=Number(data.whiteSeconds)||whiteSeconds;blackSeconds=Number(data.blackSeconds)||blackSeconds;selected=null;render();updateClocks();if(game.game_over())stopClock()}}finally{onlineApplying=false}}
+ });
+ conn.on('close',()=>onlineStatus('O outro jogador desconectou.'));
+}
+function sendOnline(data){if(onlineConn&&onlineConn.open)onlineConn.send(data)}
+function startOnlineMatch(color,fen){closeClockOnly();mode='online';onlineColor=color;playerColor=color;game=new Chess(fen||undefined);history=[game.fen()];piecePower={};mittensPatadaReady=null;initializePiecePowers();levyOwnerColor=color;protectedQueen=null;selected=null;powerMode=false;busy=false;timeOver=false;mateShown=false;historySaved=false;reviewRecords=[];whiteSeconds=blackSeconds=selectedMinutes*60;lastOnlineFen=game.fen();$('mode').textContent='Online · '+(color==='w'?'Brancas':'Pretas');show('game');render();updateClocks();startClock();}
+function closeClockOnly(){stopClock()}
+function startGame(m){if(m!=='online')closeOnline();stopClock();historySaved=false;reviewRecords=[];$('reviewBtn').style.display='none';$('reviewModal').classList.remove('active');mode=m;game=new Chess();piecePower={};protectedQueen=null;mittensPatadaReady=null;levyPromotionUsed={w:false,b:false};powerMode=false;powerPiece=null;initializePiecePowers();playerColor=m==='bot'?(Math.random()<0.5?'w':'b'):'w';botColor=playerColor==='w'?'b':'w';levyOwnerColor=playerColor;history=[game.fen()];powerHistory=[JSON.stringify(piecePower)];selected=null;busy=false;pendingPromotion=null;mateShown=false;timeOver=false;whiteSeconds=blackSeconds=selectedMinutes*60;$('mateOverlay').classList.remove('active');$('promotion').classList.remove('active');$('mode').textContent=m==='bot'?(playerColor==='w'?'Você (brancas) vs Bot (pretas)':'Bot (brancas) vs Você (pretas)')+', nível inicial ~250 Elo':'Amigo vs amigo, no mesmo aparelho';show('game');render();updateClocks();startClock();if(mode==='bot'&&game.turn()===botColor)botMove()}
+function goHome(){if(mode==='online')closeOnline();stopClock();$('mateOverlay').classList.remove('active');show('home')}
+function showEndOverlay(isMate){const o=$('mateOverlay'),top=o.querySelector('.cheque'),bottom=o.querySelector('.mate');if(isMate){top.textContent='Cheque';bottom.textContent='mate'}else if(game&&game.game_over()&&!timeOver){top.textContent='Empate';bottom.textContent=game.in_stalemate()?'por afogamento':game.in_threefold_repetition()?'por repetição':game.insufficient_material()?'por material insuficiente':game.in_draw()?'pelas regras de empate':'partida empatada'}else{top.textContent='Partida';bottom.textContent='encerrada'}o.classList.remove('active');void o.offsetWidth;o.classList.add('active')}
+function resetGame(){stopClock();historySaved=false;reviewRecords=[];$('reviewBtn').style.display='none';$('reviewModal').classList.remove('active');game.reset();piecePower={};protectedQueen=null;mittensPatadaReady=null;levyPromotionUsed={w:false,b:false};initializePiecePowers();cancelPowerMode();whiteSeconds=blackSeconds=selectedMinutes*60;timeOver=false;history=[game.fen()];powerHistory=[JSON.stringify(piecePower)];selected=null;busy=false;pendingPromotion=null;mateShown=false;$('mateOverlay').classList.remove('active');$('promotion').classList.remove('active');render();updateClocks();startClock()}
+
+
+const HISTORY_KEY='larpChessMatchHistory_v1';
+const PREFS_KEY='larpChessPreferences_v1';
+function savePreferences(){try{localStorage.setItem(PREFS_KEY,JSON.stringify({selectedCharacter,selectedMinutes}))}catch(e){console.warn('Não foi possível salvar preferências',e)}}
+function loadPreferences(){try{const p=JSON.parse(localStorage.getItem(PREFS_KEY)||'{}');if(p&&typeof p==='object'){if(typeof p.selectedCharacter==='string'&&CHARACTER_DATA[p.selectedCharacter])selectedCharacter=p.selectedCharacter;if([1,3,5,10].includes(Number(p.selectedMinutes)))selectedMinutes=Number(p.selectedMinutes)}}catch(e){}}
+function exportProgress(){
+ try{const backup={app:'LarpChess',format:1,exportedAt:new Date().toISOString(),history:readMatchHistory(),preferences:{selectedCharacter,selectedMinutes}};const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='LarpChess-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);$('backupStatus').textContent='Backup exportado! Guarde o arquivo em um lugar seguro.'}
+ catch(e){$('backupStatus').textContent='Não foi possível exportar. Verifique o espaço disponível no aparelho.'}
+}
+function importProgress(event){const file=event.target.files&&event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(data.app!=='LarpChess'||data.format!==1||!Array.isArray(data.history)||!data.preferences||typeof data.preferences!=='object')throw new Error('Arquivo inválido');if(!confirm('Importar este backup? O histórico e as preferências atuais serão substituídos.'))return;const clean=data.history.filter(x=>x&&typeof x==='object'&&['win','loss','draw'].includes(x.kind)).slice(0,100);writeMatchHistory(clean);const ch=typeof data.preferences.selectedCharacter==='string'&&CHARACTER_DATA[data.preferences.selectedCharacter]?data.preferences.selectedCharacter:'levy';const tm=[1,3,5,10].includes(Number(data.preferences.selectedMinutes))?Number(data.preferences.selectedMinutes):1;selectedCharacter=ch;selectedMinutes=tm;savePreferences();$('selectedCharacterLabel').textContent='Selecionado: '+(CHARACTER_DATA[ch]?.name||'Levy');document.querySelectorAll('.time-choice').forEach(b=>b.classList.toggle('active',Number(b.dataset.time)===tm));renderCharacters();$('backupStatus').textContent='Backup importado com sucesso! Seu progresso foi recuperado.';renderHistory()}catch(e){$('backupStatus').textContent='Esse arquivo não parece ser um backup válido do LarpChess.'}finally{event.target.value=''}};reader.onerror=()=>{$('backupStatus').textContent='Não foi possível ler esse arquivo.';event.target.value=''};reader.readAsText(file)}
+function readMatchHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch(e){return []}}
+function writeMatchHistory(items){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(items.slice(0,100)))}catch(e){console.warn('Não foi possível salvar o histórico',e)}}
+function finishReason(){if(!game)return 'Partida encerrada';if(game.in_checkmate())return 'Xeque-mate';if(game.in_stalemate())return 'Afogamento';if(game.in_threefold_repetition())return 'Repetição';if(game.insufficient_material())return 'Material insuficiente';if(game.in_draw())return 'Regra de empate';return 'Partida encerrada'}
+function saveFinishedGame(winner=null,reason=null){
+ if(historySaved||!game)return;historySaved=true;
+ if(!reason)reason=finishReason();
+ const isDraw=!winner&&(game.game_over()||timeOver);
+ let result='Empate',kind='draw';
+ if(winner){if(mode==='bot'){const won=winner===playerColor;result=won?'Vitória':'Derrota';kind=won?'win':'loss'}else{result='Vitória das '+(winner==='w'?'brancas':'pretas');kind='win'}}
+ if(mode==='online'&&winner){const won=winner===onlineColor;result=won?'Vitória online':'Derrota online';kind=won?'win':'loss'}const entry={id:Date.now(),date:new Date().toISOString(),result,kind,reason,mode:mode==='bot'?'Contra o bot':mode==='online'?'Online':'Dois jogadores',moves:game.history().length,playerColor:(mode==='bot'||mode==='online')?playerColor:null,character:selectedCharacter,brilliantCount:reviewRecords.filter(x=>x.grade==='brilliant'&&x.color===playerColor).length};
+ const items=readMatchHistory();items.unshift(entry);writeMatchHistory(items);
+}
+function openHistory(){renderHistory();$('historyModal').classList.add('active')}
+function closeHistory(){$('historyModal').classList.remove('active')}
+function renderHistory(){
+ const items=readMatchHistory(),wins=items.filter(x=>x.kind==='win').length,losses=items.filter(x=>x.kind==='loss').length,draws=items.filter(x=>x.kind==='draw').length;
+ $('historyStats').innerHTML=`<div class="history-stat"><strong style="color:#71e3a0">${wins}</strong><small>Vitórias</small></div><div class="history-stat"><strong style="color:#ff8585">${losses}</strong><small>Derrotas</small></div><div class="history-stat"><strong style="color:#e4c879">${draws}</strong><small>Empates</small></div>`;
+ $('historyList').innerHTML=items.length?items.map(x=>{const d=new Date(x.date);const date=d.toLocaleDateString('pt-BR')+' · '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});return `<div class="history-item"><div><div class="history-result ${x.kind}">${escapeReview(x.result)}</div><div class="history-meta">${date} · ${escapeReview(x.mode)} · ${x.moves} lances</div><div class="history-meta">${escapeReview(x.reason)}</div></div><span>${x.kind==='win'?'🏆':x.kind==='loss'?'✖️':'🤝'}</span></div>`}).join(''):'<p class="muted" style="text-align:center;padding:24px 8px">Nenhuma partida concluída ainda. Sua primeira partida registrada aparecerá aqui!</p>';
+}
+function clearHistory(){if(!confirm('Tem certeza de que deseja apagar todo o histórico?'))return;writeMatchHistory([]);renderHistory()}
+
+function initializePiecePowers(){
+ const ranks=['1','2','7','8'],files='abcdefgh';
+ for(const rank of ranks)for(const file of files){
+  const sq=file+rank,pc=game.get(sq);if(!pc)continue;if(pc.type==='k'&&selectedCharacter!=='magnus')continue;
+  let uses=pc.type==='p'?2:pc.type==='r'?3:pc.type==='n'?2:1;
+  if(selectedCharacter!=='levy')uses=1;
+  piecePower[sq]={[pc.type]:uses,cooldownUntil:0,used:false,shieldUsed:false};
+ }
+}
+function powerCount(sq){const p=piecePower[sq],pc=game.get(sq);return p&&pc&&p[pc.type]!==undefined?p[pc.type]:0}
+function setPowerHint(t){$('powerHint').textContent=t}
+function updatePowerPanel(){
+ const btn=$('powerButton');if(!btn||!game)return;const pc=selected?game.get(selected):null;
+ if(powerMode){btn.disabled=true;btn.textContent='Escolha o destino no tabuleiro';return;}
+ if(!pc){btn.disabled=true;btn.textContent='Usar poder especial';setPowerHint('Selecione uma peça sua para ver o poder disponível.');return;}
+ if(pc.color!==game.turn()){btn.disabled=true;btn.textContent='Não é seu turno';setPowerHint('Selecione uma peça do lado que está jogando.');return;}
+ if(pc.color!==levyOwnerColor&&mode!=='local'){btn.disabled=true;btn.textContent='Poder indisponível';setPowerHint('Os poderes pertencem ao personagem do jogador que iniciou a partida.');return;}
+ if(pc.type==='k'&&selectedCharacter!=='magnus'){btn.disabled=true;btn.textContent='Rei sem poder';setPowerHint('O rei não possui poder especial.');return;}
+ const data=piecePower[selected]||{},uses=data[pc.type]||0,remaining=Math.max(0,Math.ceil(((data.cooldownUntil||0)-Date.now())/1000));
+ btn.disabled=uses<=0||remaining>0||!!data.used;
+ btn.textContent=data.used?'Poder esgotado':remaining>0?`Recarga: ${remaining}s`:`Usar poder (${uses} usos)`;
+ const names={levy:{p:'Captura frontal',r:'Movimento em L',n:'Dois saltos em L',b:'Raio amarelo até 3 casas',q:'Proteção da dama'},mittens:{p:'Patada frontal',r:'Nove Vidas (passivo)',n:'Salto Felino',b:'Arranhão diagonal até 2 casas',q:'Caos: troca com aliada próxima'},magnus:{p:'Avanço Calculado',r:'Roque Forçado',n:'Duplo Cálculo',b:'Diagonal Perfeita',q:'Precisão Absoluta',k:'Último Recurso'},levy_evolved:{p:'Investida',r:'Domínio Absoluto',n:'Salto Dimensional',b:'Raio Supremo',q:'Manipulação'}};
+ setPowerHint((names[selectedCharacter]||names.levy)[pc.type]||'Poder especial.');
+}
+function togglePowerMode(){
+ if(!game||game.game_over()||timeOver||!selected)return;
+ const pc=game.get(selected);if(!pc||pc.color!==game.turn()||(pc.color!==levyOwnerColor&&mode!=='local'))return;
+ if(pc.type==='k'&&selectedCharacter!=='magnus')return;
+ if(!powerAvailable(selected)){updatePowerPanel();return;}
+ powerMode=true;powerPiece=selected;knightPowerStep=0;knightPowerFirst=null;supremeBeamHits=0;$('powerButton').classList.add('active');$('cancelPower').style.display='inline-block';activatePiecePower(selected);updatePowerPanel();
+}
+function cancelPowerMode(){powerMode=false;powerPiece=null;knightPowerStep=0;knightPowerFirst=null;if($('powerButton'))$('powerButton').classList.remove('active');if($('cancelPower'))$('cancelPower').style.display='none';if($('powerHint'))setPowerHint('Selecione uma peça sua para ver o poder disponível.');if(typeof updatePowerPanel==='function'&&game)updatePowerPanel();}
+function powerAvailable(sq){
+ const pc=game.get(sq),data=piecePower[sq];if(!pc||!data)return false;
+ if(pc.type==='k'&&selectedCharacter!=='magnus')return false;
+ return (data[pc.type]||0)>0&&!data.used&&(data.cooldownUntil||0)<=Date.now();
+}
+function spendPower(sq,seconds){
+ const pc=game.get(sq);if(!pc||!piecePower[sq])return;
+ piecePower[sq][pc.type]--;piecePower[sq].cooldownUntil=Date.now()+seconds*1000;
+}
+function fenBoard(){
+ const parts=game.fen().split(' '),rows=parts[0].split('/').map(row=>{let a=[];for(const ch of row){if(/\d/.test(ch))for(let i=0;i<+ch;i++)a.push(null);else a.push(ch)}return a});
+ return {parts,rows};
+}
+function sqIndex(sq){return {r:8-Number(sq[1]),c:sq.charCodeAt(0)-97}}
+function indexSq(r,c){return 'abcdefgh'[c]+(8-r)}
+function writeBoard(rows,parts,turn){
+ const placement=rows.map(row=>{let out='',empty=0;for(const ch of row){if(!ch)empty++;else{if(empty)out+=empty;empty=0;out+=ch}}if(empty)out+=empty;return out}).join('/');
+ parts[0]=placement;parts[1]=turn;parts[3]='-';parts[4]='0';if(turn==='w')parts[5]=String((Number(parts[5])||1)+1);
+ game.load(parts.join(' '));
+}
+function savePowerSnapshot(){powerHistory.push(JSON.stringify(piecePower))}
+function transferPower(from,to){const data=piecePower[from];delete piecePower[from];delete piecePower[to];if(data)piecePower[to]=data;}
+function forceMove(from,to){
+ const beforeFen=game.fen(),moverColor=game.turn(),powerBefore=JSON.stringify(piecePower),reviewLen=reviewRecords.length;const {parts,rows}=fenBoard(),a=sqIndex(from),b=sqIndex(to),piece=rows[a.r][a.c],captured=rows[b.r][b.c];
+ if(!piece)return false;
+ history.push(beforeFen);savePowerSnapshot();rows[a.r][a.c]=null;rows[b.r][b.c]=piece;
+ let rights=parts[2]||'-';if(piece.toLowerCase()==='k')rights=rights.replace(piece==='K'?/[KQ]/g:/[kq]/g,'');
+ if(from==='a1'||to==='a1'||captured==='R')rights=rights.replace('Q','');if(from==='h1'||to==='h1'||captured==='R')rights=rights.replace('K','');if(from==='a8'||to==='a8'||captured==='r')rights=rights.replace('q','');if(from==='h8'||to==='h8'||captured==='r')rights=rights.replace('k','');parts[2]=rights||'-';
+ const next=moverColor==='w'?'b':'w',movedPower=piecePower[from];delete piecePower[from];delete piecePower[to];if(movedPower)piecePower[to]=movedPower;
+ writeBoard(rows,parts,next);
+ if(game.in_check(moverColor)){game.load(beforeFen);piecePower=JSON.parse(powerBefore);history.pop();powerHistory.pop();reviewRecords.length=reviewLen;setPowerHint('Esse movimento deixaria seu rei em xeque.');return false;}
+ addReviewRecord(beforeFen,game.fen(),{san:`${from} → ${to}`,captured},'power',moverColor);if(captured){const tone=selectedCharacter==='mittens'?'orange':selectedCharacter==='magnus'?'cyan':selectedCharacter==='levy_evolved'?'red':'gold';setTimeout(()=>showPowerStrike(from,to,tone),35)}return true;
+}
+function forceRemove(square){
+ const beforeFen=game.fen(),moverColor=game.turn(),powerBefore=JSON.stringify(piecePower),reviewLen=reviewRecords.length;const {parts,rows}=fenBoard(),a=sqIndex(square),captured=rows[a.r][a.c];if(!captured)return false;
+ history.push(beforeFen);savePowerSnapshot();rows[a.r][a.c]=null;delete piecePower[square];const next=moverColor==='w'?'b':'w';writeBoard(rows,parts,next);
+ if(game.in_check(moverColor)){game.load(beforeFen);piecePower=JSON.parse(powerBefore);history.pop();powerHistory.pop();reviewRecords.length=reviewLen;setPowerHint('Esse ataque deixaria seu rei em xeque.');return false;}
+ addReviewRecord(beforeFen,game.fen(),{san:`Poder em ${square}`,captured},'power',moverColor);if(selectedCharacter!=='levy'&&selectedCharacter!=='levy_evolved'){const tone=selectedCharacter==='mittens'?'orange':selectedCharacter==='magnus'?'cyan':'gold';setTimeout(()=>showPowerStrike(powerPiece||square,square,tone),35)}return true;
+}
+function enemyProtectedAt(sq,color){return !!(protectedQueen&&protectedQueen.square===sq&&protectedQueen.color===color)}
+function finishPowerTurn(){if(protectedQueen&&game.turn()===protectedQueen.color)protectedQueen=null;selected=null;cancelPowerMode();render();updateClocks();if(mode==='bot'&&!game.game_over()&&game.turn()===botColor)botMove()}
+function activatePiecePower(sq){
+ const pc=game.get(sq);if(!pc||pc.color!==game.turn())return;
+ if(!powerAvailable(sq)){setPowerHint('Poder sem usos disponíveis ou em recarga.');return;}
+ powerPiece=sq;
+ if(selectedCharacter==='levy'&&pc.type==='q'){protectedQueen={square:sq,color:pc.color};spendPower(sq,15);setPowerHint('Dama protegida até o próximo lance adversário.');cancelPowerMode();render();return;}
+ if(selectedCharacter==='mittens'&&pc.type==='r'){setPowerHint('Nove Vidas é passivo: a torre resistirá à primeira captura.');cancelPowerMode();return;}
+ if(selectedCharacter==='magnus'&&pc.type==='q'){setPowerHint('Precisão Absoluta: escolha a dama após ela ter feito um lance para habilitar o retorno.');cancelPowerMode();return;}
+ if(pc.type==='n'){setPowerHint('Escolha o destino do primeiro salto em L.');return;}
+ const prompts={p:'Escolha o alvo ou destino do avanço.',r:'Escolha o destino do movimento especial ou a peça aliada.',b:'Escolha uma peça inimiga na diagonal.',q:'Escolha uma peça aliada para trocar de posição.',k:'Escolha uma casa a duas casas em linha reta.'};
+ setPowerHint(prompts[pc.type]||'Escolha o destino no tabuleiro.');
+}
+function showLightning(from,to){const board=$('board'),cells=[...board.children];const files=(mode==='bot'||mode==='online')&&playerColor==='b'?'hgfedcba':'abcdefgh',ranks=(mode==='bot'||mode==='online')&&playerColor==='b'?'12345678':'87654321';const pos=sq=>{const col=files.indexOf(sq[0]),row=ranks.indexOf(sq[1]);return {x:(col+.5)*board.clientWidth/8,y:(row+.5)*board.clientHeight/8}};const a=pos(from),b=pos(to),midX=(a.x+b.x)/2,midY=(a.y+b.y)/2;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 ${board.clientWidth} ${board.clientHeight}`);svg.setAttribute('class','lightning-svg');const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',`M ${a.x} ${a.y} L ${midX-9} ${midY-12} L ${midX+7} ${midY+1} L ${b.x} ${b.y}`);svg.appendChild(path);board.appendChild(svg);board.classList.add('lightning-flash');setTimeout(()=>{svg.remove();board.classList.remove('lightning-flash')},500)}
+function showPowerStrike(from,to,tone='gold'){
+ const board=$('board');if(!board||!board.clientWidth)return;
+ const files=(mode==='bot'||mode==='online')&&playerColor==='b'?'hgfedcba':'abcdefgh',ranks=(mode==='bot'||mode==='online')&&playerColor==='b'?'12345678':'87654321';
+ const pos=sq=>({x:(files.indexOf(sq[0])+.5)*board.clientWidth/8,y:(ranks.indexOf(sq[1])+.5)*board.clientHeight/8});
+ const a=pos(from),b=pos(to),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+ const colors={gold:'#ffe16a',orange:'#ffad55',cyan:'#72e5ff',red:'#ff536d',purple:'#c5a0ff'};
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 ${board.clientWidth} ${board.clientHeight}`);svg.setAttribute('class','power-strike-svg');svg.style.color=colors[tone]||colors.gold;
+ const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('class','strike-line');path.setAttribute('d',`M ${a.x} ${a.y} L ${mx-5} ${my+6} L ${mx+7} ${my-5} L ${b.x} ${b.y}`);svg.appendChild(path);
+ const ring=document.createElementNS('http://www.w3.org/2000/svg','circle');ring.setAttribute('class','strike-ring');ring.setAttribute('cx',b.x);ring.setAttribute('cy',b.y);ring.setAttribute('r',12);svg.appendChild(ring);
+ const core=document.createElementNS('http://www.w3.org/2000/svg','circle');core.setAttribute('class','strike-core');core.setAttribute('cx',b.x);core.setAttribute('cy',b.y);core.setAttribute('r',5);svg.appendChild(core);
+ board.appendChild(svg);setTimeout(()=>svg.remove(),520);
+}
+function clearLine(from,to){const a=sqIndex(from),b=sqIndex(to),dr=Math.sign(b.r-a.r),dc=Math.sign(b.c-a.c);let r=a.r+dr,c=a.c+dc;while(r!==b.r||c!==b.c){if(game.get(indexSq(r,c)))return false;r+=dr;c+=dc;}return true;}
+function alliedSwap(from,to){const a=game.get(from),b=game.get(to);if(!a||!b||a.color!==b.color||a.type==='k'&&b.type==='k')return false;const before=game.fen(),{parts,rows}=fenBoard(),x=sqIndex(from),y=sqIndex(to);rows[x.r][x.c]=b.color==='w'?b.type.toUpperCase():b.type;rows[y.r][y.c]=a.color==='w'?a.type.toUpperCase():a.type;const turn=game.turn();writeBoard(rows,parts,turn==='w'?'b':'w');if(game.in_check(a.color)){game.load(before);return false;}transferPower(from,to);return true;}
+function showSupremeLightning(from,to){
+ const board=$('board');const files=(mode==='bot'||mode==='online')&&playerColor==='b'?'hgfedcba':'abcdefgh',ranks=(mode==='bot'||mode==='online')&&playerColor==='b'?'12345678':'87654321';
+ const pos=sq=>({x:(files.indexOf(sq[0])+.5)*board.clientWidth/8,y:(ranks.indexOf(sq[1])+.5)*board.clientHeight/8});const a=pos(from),b=pos(to),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 ${board.clientWidth} ${board.clientHeight}`);svg.setAttribute('class','supreme-lightning-svg');
+ const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,px=-dy/len,py=dx/len;const pts=[[0,0],[.18,-13],[.34,11],[.51,-16],[.68,12],[.84,-8],[1,0]];const d=pts.map(([t,o],i)=>`${i?'L':'M'} ${a.x+dx*t+px*o} ${a.y+dy*t+py*o}`).join(' ');
+ for(const cls of ['beam-red','beam-white']){const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',d);path.setAttribute('class',cls);svg.appendChild(path)}board.appendChild(svg);board.classList.add('lightning-flash');setTimeout(()=>{svg.remove();board.classList.remove('lightning-flash')},550);
+}
+function handlePowerTarget(sq){
+ const pc=game.get(powerPiece);if(!pc)return;const from=powerPiece,a=sqIndex(from),b=sqIndex(sq),dr=b.r-a.r,dc=b.c-a.c,ar=Math.abs(dr),ac=Math.abs(dc),target=game.get(sq),char=selectedCharacter;
+ if(target&&enemyProtectedAt(sq,target.color)){setPowerHint('Essa dama está protegida neste lance.');return;}
+ const enemy=target&&target.color!==pc.color&&target.type!=='k';
+ const finish=(source,seconds=(char==='levy_evolved'?30:0))=>{spendPower(source,seconds);finishPowerTurn();};
+ if(char==='levy'){
+  if(pc.type==='p'){const f=pc.color==='w'?-1:1;if(dr!==f||dc!==0||!enemy){setPowerHint('O peão só captura uma peça inimiga exatamente à frente.');return;}if(forceMove(from,sq)){spendPower(sq,0);finishPowerTurn();}return;}
+  if(pc.type==='r'){if(!((ar===2&&ac===1)||(ar===1&&ac===2))||target?.color===pc.color||target?.type==='k'){setPowerHint('A torre precisa mover em L.');return;}if(forceMove(from,sq))finish(sq,10);return;}
+  if(pc.type==='n'){if(!((ar===2&&ac===1)||(ar===1&&ac===2))||target?.color===pc.color||target?.type==='k'){setPowerHint('O cavalo precisa saltar em L.');return;}if(knightPowerStep===0){forceMove(from,sq);powerPiece=sq;knightPowerStep=1;const fen=game.fen().split(' ');fen[1]=pc.color;game.load(fen.join(' '));render();setPowerHint('Primeiro salto concluído. Escolha o segundo.');return;}if(forceMove(from,sq))finish(sq,15);return;}
+  if(pc.type==='b'){if(!enemy||ar!==ac||ar<1||ar>3||!clearLine(from,sq)){setPowerHint('Raio em diagonal até 3 casas, sem obstáculos.');return;}if(forceRemove(sq)){spendPower(from,20);finishPowerTurn();showLightning(from,sq);}return;}
+ }
+ if(char==='mittens'){
+  if(pc.type==='p'){const f=pc.color==='w'?-1:1;if(dr!==f||dc!==0||!enemy){setPowerHint('Patada atinge uma peça diretamente à frente.');return;}if(forceRemove(sq)){spendPower(from,0);const fen=game.fen().split(' ');fen[1]=pc.color;game.load(fen.join(' '));mittensPatadaReady=from;selected=from;cancelPowerMode();render();setPowerHint('Patada acertou! Agora mova esse peão normalmente.');}return;}
+  if(pc.type==='n'){if(!((ar===2&&ac===1)||(ar===1&&ac===2))||target?.color===pc.color||target?.type==='k'){setPowerHint('Salto Felino: destino em L.');return;}if(knightPowerStep===0){forceMove(from,sq);powerPiece=sq;knightPowerStep=1;const f=game.fen().split(' ');f[1]=pc.color;game.load(f.join(' '));render();setPowerHint('Primeiro salto feito. Escolha o segundo.');return;}if(forceMove(from,sq))finish(sq);return;}
+  if(pc.type==='b'){if(!enemy||ar!==ac||ar<1||ar>2||!clearLine(from,sq)){setPowerHint('Arranhão atinge na diagonal até 2 casas.');return;}if(forceRemove(sq))finish(from);return;}
+  if(pc.type==='q'){if(!target||target.color!==pc.color||target.type==='k'||Math.max(ar,ac)>1||Math.max(ar,ac)<1){setPowerHint('Caos troca com uma peça aliada adjacente.');return;}if(alliedSwap(from,sq)){spendPower(sq,0);finishPowerTurn();}else setPowerHint('Essa troca deixaria seu rei em xeque.');return;}
+ }
+ if(char==='magnus'){
+  if(pc.type==='p'){const f=pc.color==='w'?-1:1;if(dc!==0||dr!==2*f||target||game.get(indexSq(a.r+f,a.c))){setPowerHint('Avanço Calculado: avance duas casas livres.');return;}if(forceMove(from,sq))finish(sq);return;}
+  if(pc.type==='r'){if(!target||target.color!==pc.color||target.type==='k'||(dr!==0&&dc!==0)||!clearLine(from,sq)){setPowerHint('Roque Forçado troca com aliada na mesma linha, caminho livre.');return;}if(alliedSwap(from,sq)){spendPower(sq,0);finishPowerTurn();}else setPowerHint('A troca deixaria o rei em xeque.');return;}
+  if(pc.type==='n'){if(!((ar===2&&ac===1)||(ar===1&&ac===2))||target?.color===pc.color||target?.type==='k'){setPowerHint('Duplo Cálculo: salto em L.');return;}if(knightPowerStep===0){forceMove(from,sq);powerPiece=sq;knightPowerStep=1;const f=game.fen().split(' ');f[1]=pc.color;game.load(f.join(' '));render();setPowerHint('Primeiro salto feito. Escolha o segundo.');return;}if(forceMove(from,sq))finish(sq);return;}
+  if(pc.type==='b'){if(!enemy||ar!==ac||ar<1||ar>3||!clearLine(from,sq)){setPowerHint('Diagonal Perfeita: captura na diagonal até 3 casas.');return;}if(forceRemove(sq))finish(from);return;}
+  if(pc.type==='k'){if(!((ar===2&&ac===0)||(ar===0&&ac===2))||target||!clearLine(from,sq)){setPowerHint('Último Recurso: duas casas em linha reta, livres.');return;}if(forceMove(from,sq))finish(sq);return;}
+ }
+ if(char==='levy_evolved'){
+  if(pc.type==='p'){const f=pc.color==='w'?-1:1;if(dc!==0||dr!==2*f||(target&&target.color===pc.color)||game.get(indexSq(a.r+f,a.c))){setPowerHint('Investida avança duas casas; pode capturar na segunda.');return;}if(forceMove(from,sq))finish(sq);return;}
+  if(pc.type==='r'){if((dr!==0&&dc!==0)||(!dr&&!dc)||target?.color===pc.color||target?.type==='k'||!clearLine(from,sq)){setPowerHint('Domínio Absoluto: escolha um movimento reto de torre, sem obstáculos.');return;}if(knightPowerStep===0){forceMove(from,sq);powerPiece=sq;knightPowerStep=1;const f=game.fen().split(' ');f[1]=pc.color;game.load(f.join(' '));render();setPowerHint('Primeiro movimento de torre feito. Escolha o segundo.');return;}if(forceMove(from,sq))finish(sq);return;}
+  if(pc.type==='n'){if(!((ar===2&&ac===1)||(ar===1&&ac===2))||target?.color===pc.color||target?.type==='k'){setPowerHint('Salto Dimensional: destino em L.');return;}if(knightPowerStep<2){forceMove(from,sq);powerPiece=sq;knightPowerStep++;const f=game.fen().split(' ');f[1]=pc.color;game.load(f.join(' '));render();setPowerHint(`Salto ${knightPowerStep} concluído. Escolha o próximo.`);return;}if(forceMove(from,sq))finish(sq);return;}
+  if(pc.type==='b'){if(!enemy||ar!==ac||ar<1||ar>5){setPowerHint('Raio Supremo: escolha uma peça inimiga na diagonal, até 5 casas. O raio atravessa todas as peças no caminho.');return;}if(forceRemove(sq)){supremeBeamHits++;showSupremeLightning(from,sq);if(supremeBeamHits<2){powerPiece=from;const f=game.fen().split(' ');f[1]=pc.color;game.load(f.join(' '));render();setPowerHint('Primeiro alvo atingido! O raio atravessa obstáculos. Escolha outro alvo na diagonal.');return;}finish(from);return;}return;}
+  if(pc.type==='q'){if(!target||target.color!==pc.color||target.type==='k'){setPowerHint('Manipulação troca com uma peça aliada.');return;}if(alliedSwap(from,sq)){spendPower(sq,30);finishPowerTurn();}else setPowerHint('Essa troca deixaria seu rei em xeque.');return;}
+ }
+}
+const REVIEW_VALUES={p:1,n:3,b:3,r:5,q:9,k:0};
+function reviewEval(fen){
+ const placement=fen.split(' ')[0].split('/');let score=0;
+ for(let r=0;r<8;r++){
+  let file=0;
+  for(const ch of placement[r]){
+   if(/[1-8]/.test(ch)){file+=Number(ch);continue;}
+   const color=ch===ch.toUpperCase()?'w':'b',type=ch.toLowerCase(),value=REVIEW_VALUES[type]||0;
+   const rank=8-r,center=(3.5-Math.abs(3.5-file))+(3.5-Math.abs(3.5-r));
+   let positional=0;
+   if(type==='n'||type==='b')positional=center*.045;
+   if(type==='p')positional=(color==='w'?rank-2:7-rank)*.025;
+   if(type==='q')positional=center*.012;
+   const total=value+positional;score+=(color==='w'?total:-total);file++;
+  }
+ }
+ return score;
+}
+function addReviewRecord(before,after,move,kind='normal',moverColor=null){
+ const color=moverColor||before.split(' ')[1]||'w',sign=color==='w'?1:-1;
+ const delta=(reviewEval(after)-reviewEval(before))*sign;
+ const afterGame=new Chess(after),mate=afterGame.in_checkmate(),check=afterGame.in_check();
+ const captured=!!(move&&move.captured),promotion=!!(move&&move.promotion);
+ let hangingLoss=0;
+ if(kind==='normal'&&move&&move.to){try{const probe=new Chess(after);const replies=probe.moves({verbose:true}).filter(x=>x.to===move.to&&x.captured);for(const reply of replies){const test=new Chess(after);test.move({from:reply.from,to:reply.to,promotion:reply.promotion});const canRecapture=test.moves({verbose:true}).some(x=>x.to===move.to&&x.captured);if(!canRecapture)hangingLoss=Math.max(hangingLoss,REVIEW_VALUES[reply.captured]||0);}}catch(e){}}
+ let grade='good',label='Good',why='Lance sólido';
+ if(delta>=8.0&&captured&&hangingLoss===0){grade='brilliant';label='Brilliant';why='Lance excepcional: grande ganho tático, difícil de encontrar';}
+ else if(mate){grade='best';label='Best';why='Xeque-mate: lance decisivo que encerrou a partida';}
+ else if(hangingLoss>=5){grade='blunder';label='Blunder';why='Deixou uma peça de alto valor ser capturada sem recaptura imediata';}
+ else if(hangingLoss>=3){grade='mistake';label='Mistake';why='Deixou uma peça importante ser capturada';}
+ else if(promotion){grade='excellent';label='Excellent';why='Promoção de peão';}
+ else if(delta<=-3.2){grade='blunder';label='Blunder';why='Grande perda de material/posição';}
+ else if(delta<=-1.8){grade='mistake';label='Mistake';why='Perda importante de material/posição';}
+ else if(delta<=-0.85){grade='inaccuracy';label='Inaccuracy';why='O lance piorou a posição';}
+ else if(delta>=1.5){grade='best';label='Best';why='Um dos melhores lances da posição';}
+ else if(delta>=0.85){grade='great';label='Great';why='Lance muito forte, quase o melhor';}
+ else if(delta>=0.4){grade='excellent';label='Excellent';why='Lance excelente que mantém boa vantagem';}
+ else if(delta>=0.18||check||captured){grade='good';label='Good';why=check?'Deu xeque':captured?'Capturou uma peça':'Melhorou a posição';}
+ else if(Math.abs(delta)<0.18){grade='good';label='Good';why='Lance neutro';}
+ if(kind==='power'&&grade==='good'){why='Poder especial utilizado';}
+ const san=kind==='power'?(move&&move.san?move.san:'Poder especial'):(move&&move.san)||'Lance';
+ reviewRecords.push({color,grade,label,why,san,delta,kind,before,after,from:move&&move.from,to:move&&move.to});
+}
+function gradeClass(g){return 'grade-'+g;}
+let replayIndex=0;
+function openReview(){
+ if(!game)return;
+ const white=reviewRecords.filter(x=>x.color==='w'),black=reviewRecords.filter(x=>x.color==='b');
+ const counts=list=>{const out={};list.forEach(x=>out[x.grade]=(out[x.grade]||0)+1);return out;};
+ const summary=list=>{const c=counts(list);return Object.entries(c).map(([k,v])=>`${v} ${({brilliant:'Brilliant',best:'Best',great:'Great',excellent:'Excellent',good:'Good',inaccuracy:'Inaccuracy',mistake:'Mistake',blunder:'Blunder',forced:'Forced'})[k]||k}`).join(' · ')||'Sem lances avaliados';};
+ $('reviewSummary').innerHTML=`<div class="review-summary"><div class="review-player"><strong>♔ Brancas</strong><div class="review-grade">${white.length} lances</div><div class="review-note">${summary(white)}</div></div><div class="review-player"><strong>♚ Pretas</strong><div class="review-grade">${black.length} lances</div><div class="review-note">${summary(black)}</div></div></div>`;
+ $('reviewMoves').innerHTML=reviewRecords.map((x,i)=>`<button class="review-row" onclick="replayAt(${i})"><span class="review-note">${i+1}${x.color==='w'?' · ♔':' · ♚'}</span><div><div class="review-san">${escapeReview(x.san)}</div><div class="review-note">${escapeReview(x.why)}</div></div><span class="review-tag ${gradeClass(x.grade)}">${x.label}</span></button>`).join('')||'<p class="muted">Ainda não há lances para avaliar.</p>';
+ $('reviewSummary').style.display='';$('reviewMoves').style.display='';$('replayView').classList.remove('active');
+ $('reviewModal').classList.add('active');
+}
+function closeReview(){$('reviewModal').classList.remove('active')}
+function startReplay(){if(!reviewRecords.length)return;replayAt(0)}
+function replayAt(i){if(i<0||i>=reviewRecords.length)return;replayIndex=i;$('reviewSummary').style.display='none';$('reviewMoves').style.display='none';$('replayView').classList.add('active');renderReplay()}
+function replayStep(d){replayAt(replayIndex+d)}
+function exitReplay(){$('replayView').classList.remove('active');$('reviewSummary').style.display='';$('reviewMoves').style.display=''}
+function renderReplay(){const x=reviewRecords[replayIndex],g=new Chess(x.after),board=g.board(),glyph={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟︎'}},flip=playerColor==='b';let html='';for(let r=0;r<8;r++){for(let c=0;c<8;c++){const br=flip?7-r:r,bc=flip?7-c:c,p=board[br][bc],sq='abcdefgh'[bc]+(8-br),piece=p?glyph[p.color][p.type]:'';html+=`<div class="replay-square ${(br+bc)%2?'dark':'light'} ${sq===x.from?'last-from':''} ${sq===x.to?'last-to':''}">${piece}</div>`;}}$('replayBoard').innerHTML=html;$('replayInfo').innerHTML=`<strong>${escapeReview(x.san)}</strong><div class="review-tag ${gradeClass(x.grade)}" style="display:inline-block;margin-bottom:10px">${x.label}</div><div>${escapeReview(x.why)}</div><div class="review-note" style="margin-top:12px">Lance ${replayIndex+1} de ${reviewRecords.length} · ${x.color==='w'?'Brancas':'Pretas'}</div>`;}
+function escapeReview(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function render(){
+ const board=$('board');board.innerHTML='';
+ const files=(mode==='bot'||mode==='online')&&playerColor==='b'?'hgfedcba':'abcdefgh',ranks=(mode==='bot'||mode==='online')&&playerColor==='b'?'12345678':'87654321';
+ const legal=selected?game.moves({square:selected,verbose:true}):[];
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+  const sq=files[c]+ranks[r],piece=game.get(sq),b=document.createElement('button');
+  b.className='square '+((r+c)%2?'dark':'light');if(selected===sq)b.classList.add('selected');if(protectedQueen&&protectedQueen.square===sq&&piece&&piece.type==='q'&&piece.color===protectedQueen.color)b.classList.add('protected-queen');
+  const target=legal.find(x=>x.to===sq);if(target)b.classList.add(piece?'capture':'target');
+  b.textContent=piece?symbols[piece.color+piece.type]:'';b.style.color=piece?(piece.color==='w'?'#ffffff':'#050505'):'';b.style.textShadow=piece?(piece.color==='w'?'0 1px 2px #333':'0 1px 1px #aaa'):'';
+  b.setAttribute('aria-label',sq+(piece?' '+piece.type:''));
+  b.onclick=()=>tap(sq);board.appendChild(b);
+ }
+ const turn=game.turn()==='w'?'Brancas':'Pretas';
+ let msg=game.game_over()?(game.in_checkmate()?'Xeque-mate! '+(game.turn()==='w'?'Pretas':'Brancas')+' venceram.':'Partida empatada.'):(turn+' jogam'+(game.in_check()?' · Xeque!':''));
+ $('status').textContent=msg;
+ $('reviewBtn').style.display='none';
+ const hist=game.history();$('moves').innerHTML=hist.length?hist.map((m,i)=>(i%2===0?Math.floor(i/2+1)+'. ':'')+m).join('　'):'Ainda não há movimentos.';
+ if(game.game_over()&&!mateShown){mateShown=true;saveFinishedGame(game.in_checkmate()?(game.turn()==='w'?'b':'w'):null);showEndOverlay(game.in_checkmate())}
+ updatePowerPanel();
+ if(mode==='online'&&!onlineApplying&&game.fen()!==lastOnlineFen){lastOnlineFen=game.fen();sendOnline({type:'sync',fen:game.fen(),history,powers:piecePower,whiteSeconds,blackSeconds});}
+}
+function tap(sq){
+ if(game.game_over()||timeOver||busy||pendingPromotion)return;
+ if(mode==='bot'&&game.turn()!==playerColor&&!(powerMode&&powerPiece&&knightPowerStep===1))return;
+ if(mode==='online'&&game.turn()!==onlineColor)return;
+ const piece=game.get(sq);
+ if(mittensPatadaReady&&sq!==mittensPatadaReady){setPowerHint('Mova o mesmo peão que usou Patada.');return;}
+ if(powerMode){if(!powerPiece){if(piece&&piece.color===game.turn())activatePiecePower(sq);else setPowerHint('Escolha uma peça sua.');return}else{if(sq===powerPiece){cancelPowerMode();return}handlePowerTarget(sq);return}}
+ if(selected){
+  const opts=game.moves({square:selected,verbose:true}).filter(m=>m.to===sq&&!enemyProtectedAt(m.to,game.get(m.to)?.color));
+  if(opts.length){
+   if(opts.some(m=>m.flags.includes('p'))){pendingPromotion={from:selected,to:sq};selected=null;showPromotion();render();return}
+   const powersBefore=JSON.stringify(piecePower);history.push(game.fen());savePowerSnapshot();const beforeFen=game.fen();const fromSquare=selected;const movingPiece=game.get(fromSquare);const capturedPiece=game.get(sq);if(capturedPiece&&capturedPiece.type==='r'&&capturedPiece.color===game.turn()&&selectedCharacter==='mittens'&&(capturedPiece.color===levyOwnerColor||mode==='local')&&piecePower[sq]&&!piecePower[sq].shieldUsed){piecePower[sq].shieldUsed=true;piecePower[sq].used=true;piecePower[sq].r=0;const safeFen=game.fen().split(' ');safeFen[1]=capturedPiece.color;game.load(safeFen.join(' '));setPowerHint('Nove Vidas! A torre resistiu à captura.');selected=null;render();updateClocks();if(mode==='bot'&&game.turn()===botColor)botMove();return;}const move=game.move({from:selected,to:sq});if(move){addReviewRecord(beforeFen,game.fen(),move);transferPower(fromSquare,sq);}if(move&&protectedQueen&&movingPiece&&movingPiece.type==='q'&&protectedQueen.color===movingPiece.color&&protectedQueen.square===fromSquare)protectedQueen.square=sq;if(move&&selectedCharacter==='magnus'&&movingPiece&&movingPiece.type==='q'&&piecePower[sq]&&!piecePower[sq].used&&confirm('Precisão Absoluta: deseja desfazer agora o último lance da dama?')){game.load(beforeFen);piecePower=JSON.parse(powersBefore);piecePower[fromSquare].used=true;history.pop();if(powerHistory.length)powerHistory.pop();if(reviewRecords.length)reviewRecords.pop();selected=fromSquare;render();return;}selected=null;if(mittensPatadaReady===fromSquare)mittensPatadaReady=null;if(protectedQueen&&game.turn()===protectedQueen.color)protectedQueen=null;render();updateClocks();if(move&&mode==='bot'&&!game.game_over()&&game.turn()===botColor)botMove();return;
+  }
+ }
+ selected=piece&&piece.color===game.turn()?sq:null;render();
+}
+function showPromotion(){
+ const panel=$('promotion'),choices=$('promotionOptions');choices.innerHTML='';
+ const color=game.turn(),items=selectedCharacter==='levy'&&color===levyOwnerColor&&!levyPromotionUsed[color]?[['r','Torre (obrigatória)']]:[['q','Dama'],['r','Torre'],['b','Bispo'],['n','Cavalo']];
+ items.forEach(([type,label])=>{
+  const btn=document.createElement('button');btn.className='promo-choice';
+  const glyph= symbols[color+type];
+  btn.innerHTML='<span class="piece">'+glyph+'</span><span>'+label+'</span>';
+  btn.style.color=color==='w'?'#fff':'#050505';
+  btn.style.textShadow=color==='w'?'0 1px 2px #333':'0 1px 1px #aaa';
+  btn.onclick=()=>finishPromotion(type);choices.appendChild(btn);
+ });
+ panel.classList.add('active');
+}
+function finishPromotion(type){
+ if(!pendingPromotion)return;
+ const pending={...pendingPromotion};
+ if(pending.powerCapture){
+  const promotingColor=game.turn();
+  history.push(game.fen());savePowerSnapshot();const beforeFen=game.fen();
+  const {parts,rows}=fenBoard(),a=sqIndex(pending.from),b=sqIndex(pending.to);
+  const pawn=rows[a.r][a.c];if(!pawn||pawn.toLowerCase()!=='p'){pendingPromotion=null;$('promotion').classList.remove('active');return;}
+  const captured=rows[b.r][b.c];rows[a.r][a.c]=null;rows[b.r][b.c]=(promotingColor==='w'?type.toUpperCase():type);
+  let rights=parts[2]||'-';
+  if(pending.to==='a1'||(pending.to==='a1'&&captured==='R'))rights=rights.replace('Q','');
+  if(pending.to==='h1'||captured==='R'&&pending.to==='h1')rights=rights.replace('K','');
+  if(pending.to==='a8'||captured==='r'&&pending.to==='a8')rights=rights.replace('q','');
+  if(pending.to==='h8'||captured==='r'&&pending.to==='h8')rights=rights.replace('k','');
+  parts[2]=rights||'-';
+  const next=promotingColor==='w'?'b':'w';writeBoard(rows,parts,next);addReviewRecord(beforeFen,game.fen(),{san:'Promoção especial',promotion:type,captured},'power');
+  delete piecePower[pending.from];delete piecePower[pending.to];
+  piecePower[pending.to]={[type]:type==='r'?3:type==='n'?2:1,cooldownUntil:0};
+  if(selectedCharacter==='levy'&&promotingColor===levyOwnerColor&&!levyPromotionUsed[promotingColor])levyPromotionUsed[promotingColor]=true;
+  pendingPromotion=null;$('promotion').classList.remove('active');cancelPowerMode();render();updateClocks();
+  if(mode==='bot'&&!game.game_over()&&game.turn()===botColor)botMove();
+  return;
+ }
+ history.push(game.fen());savePowerSnapshot();const beforeFen=game.fen();const promotingColor=game.turn();const move=game.move({from:pending.from,to:pending.to,promotion:type});if(move)addReviewRecord(beforeFen,game.fen(),move);
+ if(selectedCharacter==='levy'&&promotingColor===levyOwnerColor&&!levyPromotionUsed[promotingColor])levyPromotionUsed[promotingColor]=true;if(move){delete piecePower[pending.from];piecePower[pending.to]={[type]:type==='r'?3:type==='n'?2:type==='b'?1:1,cooldownUntil:0};}pendingPromotion=null;$('promotion').classList.remove('active');render();
+ if(move&&mode==='bot'&&!game.game_over()&&game.turn()===botColor)botMove();
+}
+function undo(){
+ if(!game||history.length<2)return;
+ history.pop();if(reviewRecords.length)reviewRecords.pop();const previous=history[history.length-1];game.load(previous);if(powerHistory.length>1)powerHistory.pop();piecePower=JSON.parse(powerHistory[powerHistory.length-1]||'{}');
+ selected=null;busy=false;pendingPromotion=null;protectedQueen=null;cancelPowerMode();$('promotion').classList.remove('active');render();updateClocks();
+}
+// Bot simples e deliberadamente fraco: escolhe entre lances legais com preferência leve por capturas,
+// sem procurar combinações profundas. É uma aproximação de nível iniciante, não um Elo certificado.
+function botMove(){
+ if(mode!=='bot'||game.game_over()||game.turn()!==botColor)return;
+ busy=true;$('status').textContent='Bot está pensando...';
+ setTimeout(()=>{
+  if(game.game_over()||timeOver||game.turn()!==botColor){busy=false;render();return}
+  // O bot só considera lances legais gerados pela biblioteca de xadrez.
+  const legalMoves=game.moves({verbose:true});
+  const safeMoves=legalMoves.filter(m=>{
+   const from=game.get(m.from),to=game.get(m.to);
+   return from&&from.color===botColor&&(!to||to.color!==botColor)&&!enemyProtectedAt(m.to,botColor==='w'?'b':'w');
+  });
+  if(!safeMoves.length){busy=false;render();return}
+  const scored=safeMoves.map(m=>({m,score:(m.captured?({p:1,n:2,b:2,r:3,q:5}[m.captured]||0)*0.45:0)+(m.san.includes('+')?0.18:0)+Math.random()*1.15}));
+  scored.sort((a,b)=>b.score-a.score);
+  const pool=scored.slice(0,Math.max(1,Math.ceil(scored.length*.48)));
+  const chosen=pool[Math.floor(Math.random()*pool.length)].m;
+  // Revalida o lance imediatamente antes de executá-lo.
+  const stillLegal=game.moves({verbose:true}).some(m=>m.from===chosen.from&&m.to===chosen.to&&m.san===chosen.san);
+  if(stillLegal&&!enemyProtectedAt(chosen.to,botColor==='w'?'b':'w')){const beforeFen=game.fen();history.push(beforeFen);savePowerSnapshot();const botPlayed=game.move(chosen.san);if(botPlayed)addReviewRecord(beforeFen,game.fen(),botPlayed);transferPower(chosen.from,chosen.to);if(protectedQueen&&game.turn()===protectedQueen.color)protectedQueen=null;}
+  busy=false;render();updateClocks();
+ },500+Math.random()*500);
+}
+loadPreferences();
+$('selectedCharacterLabel').textContent='Selecionado: '+(CHARACTER_DATA[selectedCharacter]?.name||'Levy');
+document.querySelectorAll('.time-choice').forEach(b=>b.classList.toggle('active',Number(b.dataset.time)===selectedMinutes));
+</script></body></html>
